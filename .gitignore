@@ -1,0 +1,7 @@
+buddy
+/.vscode
+/.history
+/.idea
+*/.env
+*/__pycache__
+*.pyc
