@@ -2,6 +2,7 @@ buddy
 /.vscode
 /.history
 /.idea
-*/.env
+*.env
 */__pycache__
 *.pyc
+Sample
