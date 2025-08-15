@@ -1,15 +1,15 @@
 import uuid
 import asyncio
-
+import json
 from dotenv import load_dotenv
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from requests import session
-# ...existing code...
-# from agent.ppt_agent.sub_agent.ppt_agent import ppt_agent
 from ppt_generateor.sub_agent.manage import ppt_created_manage_agent
-# ...existing code...
+from ppt_generateor.sub_agent.ppt_created_agent.ppt_generate import ppt_generate_class
+
+
 
 load_dotenv()
 
@@ -18,6 +18,7 @@ load_dotenv()
 session_service_stateful = InMemorySessionService()
 
 initial_state = {
+    'no_of_slides': 0,
     'topic': '',
     'title': [],
     'content': [],
@@ -28,7 +29,7 @@ APP_NAME = "buddy"
 USER_ID = "buddy"
 SESSION_ID = str(uuid.uuid4())
 
-# ...existing code...
+
 
 
 async def create_sections():
@@ -65,6 +66,23 @@ async def class_agent(userPrompt):
         if event.is_final_response():
             if event.content and event.content.parts:
                 print(f"Final Response: {event.content.parts[0].text}")
+                try:
+                    output = event.content.parts[0].text
+                    data_dict = json.loads(output)
+                    # print("Updated state:", isinstance(data_dict, dict))
+                    if isinstance(data_dict, dict):
+                        # initial_state.update(data_dict)
+                        ppt_generate_instance = ppt_generate_class(
+                            no_of_slides=data_dict.get('no_of_slides', 0),
+                            topic_name=data_dict.get('topic_name', ''),
+                            title=data_dict.get('title', ''),
+                            content=data_dict.get('content', '')
+                        ).generate_ppt()
+                        print("Updated state:", isinstance(data_dict, dict))
+
+
+                except Exception as e:
+                    print(f"Error parsing output: {e}")
 
     print("==== Session Event Exploration ====")
     session = await session_service_stateful.get_session(

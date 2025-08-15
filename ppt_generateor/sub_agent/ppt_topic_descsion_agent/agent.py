@@ -24,6 +24,6 @@ ppt_topic_decision_agent = Agent(
 after confirmed by the user delegate to ppt_created_manage_agent and 
 go to ppt_created_agent agent to create ppt 
     ''',
-    tools=[google_search],
+    # tools=[google_search],
     # output_schema=...
 )
